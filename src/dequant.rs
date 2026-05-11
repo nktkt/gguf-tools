@@ -5,7 +5,7 @@
 //! an alternate buffer (e.g. fp16 / bf16) instead of the default `&mut [f32]`.
 
 use crate::half::{from_brain, from_half, to_brain, to_half};
-use crate::types::{tensor_type_features, TensorType, TENSOR_TYPE_FEATURES};
+use crate::types::{TensorType, TENSOR_TYPE_FEATURES};
 
 /// Closure form of the C `store_float_callback`: write the `idx`-th dequantized weight
 /// into the destination buffer.
@@ -309,17 +309,9 @@ pub fn tensor_to_float(t: TensorType, weights: &[u8], num_weights: u64) -> Optio
     match t {
         TensorType::F32 => {
             // Plain little-endian f32 array.
-            let bytes = (num_weights as usize) * 4;
-            for i in 0..num_weights as usize {
-                let base = i * 4;
-                out[i] = f32::from_le_bytes([
-                    weights[base],
-                    weights[base + 1],
-                    weights[base + 2],
-                    weights[base + 3],
-                ]);
+            for (slot, chunk) in out.iter_mut().zip(weights.chunks_exact(4)) {
+                *slot = f32::from_le_bytes(chunk.try_into().unwrap());
             }
-            let _ = bytes;
         }
         TensorType::F16 => f16_to_float(weights, &mut out, num_weights),
         TensorType::BF16 => bf16_to_float(weights, &mut out, num_weights),
@@ -331,7 +323,6 @@ pub fn tensor_to_float(t: TensorType, weights: &[u8], num_weights: u64) -> Optio
         TensorType::Q6_K => q6_k_to_float(weights, &mut out, num_weights),
         _ => return None,
     }
-    let _ = tensor_type_features; // keep symbol referenced.
     Some(out)
 }
 
@@ -342,21 +333,18 @@ pub fn tensor_to_f16(t: TensorType, weights: &[u8], num_weights: u64) -> Option<
     let mut store_cb = |i: u64, f: f32| store(&mut out, i, f);
     match t {
         TensorType::F32 => {
-            for i in 0..num_weights as usize {
-                let base = i * 4;
-                let v = f32::from_le_bytes([
-                    weights[base],
-                    weights[base + 1],
-                    weights[base + 2],
-                    weights[base + 3],
-                ]);
+            for (i, chunk) in weights
+                .chunks_exact(4)
+                .take(num_weights as usize)
+                .enumerate()
+            {
+                let v = f32::from_le_bytes(chunk.try_into().unwrap());
                 store_cb(i as u64, v);
             }
         }
         TensorType::F16 => {
-            for i in 0..num_weights as usize {
-                let base = i * 2;
-                out[i] = u16::from_le_bytes([weights[base], weights[base + 1]]);
+            for (slot, chunk) in out.iter_mut().zip(weights.chunks_exact(2)) {
+                *slot = u16::from_le_bytes(chunk.try_into().unwrap());
             }
         }
         TensorType::BF16 => bf16_with(weights, num_weights, &mut store_cb),
@@ -377,22 +365,19 @@ pub fn tensor_to_bf16(t: TensorType, weights: &[u8], num_weights: u64) -> Option
     let mut store_cb = |i: u64, f: f32| out[i as usize] = to_brain(f);
     match t {
         TensorType::F32 => {
-            for i in 0..num_weights as usize {
-                let base = i * 4;
-                let v = f32::from_le_bytes([
-                    weights[base],
-                    weights[base + 1],
-                    weights[base + 2],
-                    weights[base + 3],
-                ]);
+            for (i, chunk) in weights
+                .chunks_exact(4)
+                .take(num_weights as usize)
+                .enumerate()
+            {
+                let v = f32::from_le_bytes(chunk.try_into().unwrap());
                 store_cb(i as u64, v);
             }
         }
         TensorType::F16 => f16_with(weights, num_weights, &mut store_cb),
         TensorType::BF16 => {
-            for i in 0..num_weights as usize {
-                let base = i * 2;
-                out[i] = u16::from_le_bytes([weights[base], weights[base + 1]]);
+            for (slot, chunk) in out.iter_mut().zip(weights.chunks_exact(2)) {
+                *slot = u16::from_le_bytes(chunk.try_into().unwrap());
             }
         }
         TensorType::Q8_0 => q8_0_with(weights, num_weights, &mut store_cb),

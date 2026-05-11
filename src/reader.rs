@@ -88,7 +88,10 @@ impl Reader {
         // lifetime of the Mmap so it's not closed underneath us.
         let map = unsafe { Mmap::map(&file)? };
         if map.len() < HEADER_SIZE || &map[0..4] != b"GGUF" {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "not a GGUF file"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "not a GGUF file",
+            ));
         }
         let header = Header {
             magic: u32::from_le_bytes(map[0..4].try_into().unwrap()),
@@ -129,7 +132,8 @@ impl Reader {
         self.left_kv -= 1;
 
         let data = &self.map[..];
-        let name_len = u64::from_le_bytes(data[self.off..self.off + 8].try_into().unwrap()) as usize;
+        let name_len =
+            u64::from_le_bytes(data[self.off..self.off + 8].try_into().unwrap()) as usize;
         let name_start = self.off + 8;
         let name_end = name_start + name_len;
         let type_off = name_end;
@@ -146,7 +150,11 @@ impl Reader {
             self.alignment = v as u64;
         }
 
-        Some(Key { name, value_type, value_off })
+        Some(Key {
+            name,
+            value_type,
+            value_off,
+        })
     }
 
     /// Consume the value at the current offset, advancing past it. Mirrors
@@ -191,7 +199,8 @@ impl Reader {
         self.left_tensors -= 1;
 
         let data = &self.map[..];
-        let name_len = u64::from_le_bytes(data[self.off..self.off + 8].try_into().unwrap()) as usize;
+        let name_len =
+            u64::from_le_bytes(data[self.off..self.off + 8].try_into().unwrap()) as usize;
         let name_start = self.off + 8;
         let name_end = name_start + name_len;
         self.off = name_end;
@@ -202,10 +211,10 @@ impl Reader {
 
         let mut dim = [0u64; TENSOR_MAX_DIM];
         let mut num_weights: u64 = 1;
-        for j in 0..ndim as usize {
+        for slot in dim.iter_mut().take(ndim as usize) {
             let d = u64::from_le_bytes(data[self.off..self.off + 8].try_into().unwrap());
             self.off += 8;
-            dim[j] = d;
+            *slot = d;
             num_weights *= d;
         }
 
@@ -249,7 +258,8 @@ impl Reader {
         let data = &self.map[..];
         let mut offset = self.off;
         for _ in 0..self.left_tensors {
-            let name_len = u64::from_le_bytes(data[offset..offset + 8].try_into().unwrap()) as usize;
+            let name_len =
+                u64::from_le_bytes(data[offset..offset + 8].try_into().unwrap()) as usize;
             offset += 8 + name_len;
             let num_dim = u32::from_le_bytes(data[offset..offset + 4].try_into().unwrap()) as usize;
             offset += 4;

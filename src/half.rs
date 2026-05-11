@@ -51,12 +51,17 @@ pub fn to_half(f: f32) -> u16 {
         bias = 0x7100_0000;
     }
 
-    base = fp32_from_bits((bias >> 1).wrapping_add(0x07800000)) + base;
+    base += fp32_from_bits((bias >> 1).wrapping_add(0x07800000));
     let bits: u32 = fp32_to_bits(base);
     let exp_bits: u32 = (bits >> 13) & 0x0000_7C00;
     let mantissa_bits: u32 = bits & 0x0000_0FFF;
     let nonsign: u32 = exp_bits + mantissa_bits;
-    ((sign >> 16) | if shl1_w > 0xFF00_0000 { 0x7E00 } else { nonsign }) as u16
+    ((sign >> 16)
+        | if shl1_w > 0xFF00_0000 {
+            0x7E00
+        } else {
+            nonsign
+        }) as u16
 }
 
 /// Decode a bfloat16 value (stored in the low 16 bits of `h`) into an `f32`.

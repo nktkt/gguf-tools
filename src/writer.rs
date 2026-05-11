@@ -48,12 +48,7 @@ impl Writer {
     /// Append a key-value pair. `value_bytes` must be the raw on-disk encoding
     /// of a value of the given type (so the caller is responsible for the
     /// length prefix on strings, etc.).
-    pub fn append_kv(
-        &mut self,
-        key: &[u8],
-        value_type: u32,
-        value_bytes: &[u8],
-    ) -> io::Result<()> {
+    pub fn append_kv(&mut self, key: &[u8], value_type: u32, value_bytes: &[u8]) -> io::Result<()> {
         if self.tensor_count != 0 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,

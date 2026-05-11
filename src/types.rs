@@ -50,37 +50,161 @@ pub struct TensorTypeFeatures {
 
 /// Lookup table indexed by tensor type ID. Order matches the C `gguf_tensor_type_features`.
 pub const TENSOR_TYPE_FEATURES: &[TensorTypeFeatures] = &[
-    TensorTypeFeatures { name: "f32",             items_per_block: 1,   bytes_per_block: 4   },
-    TensorTypeFeatures { name: "f16",             items_per_block: 1,   bytes_per_block: 2   },
-    TensorTypeFeatures { name: "q4_0",            items_per_block: 32,  bytes_per_block: 18  },
-    TensorTypeFeatures { name: "q4_1",            items_per_block: 32,  bytes_per_block: 20  },
-    TensorTypeFeatures { name: "q4_2 deprecated", items_per_block: 0,   bytes_per_block: 0   },
-    TensorTypeFeatures { name: "q4_3 deprecated", items_per_block: 0,   bytes_per_block: 0   },
-    TensorTypeFeatures { name: "q5_0",            items_per_block: 32,  bytes_per_block: 22  },
-    TensorTypeFeatures { name: "q5_1",            items_per_block: 32,  bytes_per_block: 24  },
-    TensorTypeFeatures { name: "q8_0",            items_per_block: 32,  bytes_per_block: 34  },
-    TensorTypeFeatures { name: "q8_1",            items_per_block: 32,  bytes_per_block: 40  },
-    TensorTypeFeatures { name: "q2_k",            items_per_block: 256, bytes_per_block: 82  },
-    TensorTypeFeatures { name: "q3_k",            items_per_block: 256, bytes_per_block: 110 },
-    TensorTypeFeatures { name: "q4_k",            items_per_block: 256, bytes_per_block: 144 },
-    TensorTypeFeatures { name: "q5_k",            items_per_block: 256, bytes_per_block: 176 },
-    TensorTypeFeatures { name: "q6_k",            items_per_block: 256, bytes_per_block: 210 },
-    TensorTypeFeatures { name: "q8_k",            items_per_block: 256, bytes_per_block: 292 },
-    TensorTypeFeatures { name: "iq2_xxs",         items_per_block: 256, bytes_per_block: 66  },
-    TensorTypeFeatures { name: "iq2_xs",          items_per_block: 256, bytes_per_block: 74  },
-    TensorTypeFeatures { name: "iq3_xxs",         items_per_block: 256, bytes_per_block: 98  },
-    TensorTypeFeatures { name: "iq1_s",           items_per_block: 256, bytes_per_block: 110 },
-    TensorTypeFeatures { name: "iq4_nl",          items_per_block: 256, bytes_per_block: 50  },
-    TensorTypeFeatures { name: "iq3_s",           items_per_block: 256, bytes_per_block: 110 },
-    TensorTypeFeatures { name: "iq2_s",           items_per_block: 256, bytes_per_block: 82  },
-    TensorTypeFeatures { name: "iq4_xs",          items_per_block: 256, bytes_per_block: 136 },
-    TensorTypeFeatures { name: "i8",              items_per_block: 1,   bytes_per_block: 1   },
-    TensorTypeFeatures { name: "i16",             items_per_block: 1,   bytes_per_block: 2   },
-    TensorTypeFeatures { name: "i32",             items_per_block: 1,   bytes_per_block: 4   },
-    TensorTypeFeatures { name: "i64",             items_per_block: 1,   bytes_per_block: 8   },
-    TensorTypeFeatures { name: "f64",             items_per_block: 1,   bytes_per_block: 8   },
-    TensorTypeFeatures { name: "iq1_m",           items_per_block: 256, bytes_per_block: 56  },
-    TensorTypeFeatures { name: "bf16",            items_per_block: 1,   bytes_per_block: 2   },
+    TensorTypeFeatures {
+        name: "f32",
+        items_per_block: 1,
+        bytes_per_block: 4,
+    },
+    TensorTypeFeatures {
+        name: "f16",
+        items_per_block: 1,
+        bytes_per_block: 2,
+    },
+    TensorTypeFeatures {
+        name: "q4_0",
+        items_per_block: 32,
+        bytes_per_block: 18,
+    },
+    TensorTypeFeatures {
+        name: "q4_1",
+        items_per_block: 32,
+        bytes_per_block: 20,
+    },
+    TensorTypeFeatures {
+        name: "q4_2 deprecated",
+        items_per_block: 0,
+        bytes_per_block: 0,
+    },
+    TensorTypeFeatures {
+        name: "q4_3 deprecated",
+        items_per_block: 0,
+        bytes_per_block: 0,
+    },
+    TensorTypeFeatures {
+        name: "q5_0",
+        items_per_block: 32,
+        bytes_per_block: 22,
+    },
+    TensorTypeFeatures {
+        name: "q5_1",
+        items_per_block: 32,
+        bytes_per_block: 24,
+    },
+    TensorTypeFeatures {
+        name: "q8_0",
+        items_per_block: 32,
+        bytes_per_block: 34,
+    },
+    TensorTypeFeatures {
+        name: "q8_1",
+        items_per_block: 32,
+        bytes_per_block: 40,
+    },
+    TensorTypeFeatures {
+        name: "q2_k",
+        items_per_block: 256,
+        bytes_per_block: 82,
+    },
+    TensorTypeFeatures {
+        name: "q3_k",
+        items_per_block: 256,
+        bytes_per_block: 110,
+    },
+    TensorTypeFeatures {
+        name: "q4_k",
+        items_per_block: 256,
+        bytes_per_block: 144,
+    },
+    TensorTypeFeatures {
+        name: "q5_k",
+        items_per_block: 256,
+        bytes_per_block: 176,
+    },
+    TensorTypeFeatures {
+        name: "q6_k",
+        items_per_block: 256,
+        bytes_per_block: 210,
+    },
+    TensorTypeFeatures {
+        name: "q8_k",
+        items_per_block: 256,
+        bytes_per_block: 292,
+    },
+    TensorTypeFeatures {
+        name: "iq2_xxs",
+        items_per_block: 256,
+        bytes_per_block: 66,
+    },
+    TensorTypeFeatures {
+        name: "iq2_xs",
+        items_per_block: 256,
+        bytes_per_block: 74,
+    },
+    TensorTypeFeatures {
+        name: "iq3_xxs",
+        items_per_block: 256,
+        bytes_per_block: 98,
+    },
+    TensorTypeFeatures {
+        name: "iq1_s",
+        items_per_block: 256,
+        bytes_per_block: 110,
+    },
+    TensorTypeFeatures {
+        name: "iq4_nl",
+        items_per_block: 256,
+        bytes_per_block: 50,
+    },
+    TensorTypeFeatures {
+        name: "iq3_s",
+        items_per_block: 256,
+        bytes_per_block: 110,
+    },
+    TensorTypeFeatures {
+        name: "iq2_s",
+        items_per_block: 256,
+        bytes_per_block: 82,
+    },
+    TensorTypeFeatures {
+        name: "iq4_xs",
+        items_per_block: 256,
+        bytes_per_block: 136,
+    },
+    TensorTypeFeatures {
+        name: "i8",
+        items_per_block: 1,
+        bytes_per_block: 1,
+    },
+    TensorTypeFeatures {
+        name: "i16",
+        items_per_block: 1,
+        bytes_per_block: 2,
+    },
+    TensorTypeFeatures {
+        name: "i32",
+        items_per_block: 1,
+        bytes_per_block: 4,
+    },
+    TensorTypeFeatures {
+        name: "i64",
+        items_per_block: 1,
+        bytes_per_block: 8,
+    },
+    TensorTypeFeatures {
+        name: "f64",
+        items_per_block: 1,
+        bytes_per_block: 8,
+    },
+    TensorTypeFeatures {
+        name: "iq1_m",
+        items_per_block: 256,
+        bytes_per_block: 56,
+    },
+    TensorTypeFeatures {
+        name: "bf16",
+        items_per_block: 1,
+        bytes_per_block: 2,
+    },
 ];
 
 pub fn tensor_type_name(type_id: u32) -> &'static str {

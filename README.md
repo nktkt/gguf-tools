@@ -1,5 +1,7 @@
 # gguf-tools (Rust port)
 
+[![CI](https://github.com/nktkt/gguf-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/nktkt/gguf-tools/actions/workflows/ci.yml)
+
 A Rust port of [antirez/gguf-tools](https://github.com/antirez/gguf-tools): a small library and CLI for inspecting and manipulating [GGUF](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md) model files used by [llama.cpp](https://github.com/ggerganov/llama.cpp).
 
 The crate keeps the original library API surface (read, walk, dequantize, append) while using idiomatic Rust: a memory-mapped reader that hands out borrowed views, an append-only writer, and `f32` / `fp16` / `bf16` dequantization helpers.

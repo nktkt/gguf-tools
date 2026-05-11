@@ -56,7 +56,12 @@ fn cmd_show(filename: &str, opt: Options) -> std::io::Result<()> {
         let data: &[u8] = unsafe { std::slice::from_raw_parts(data_ptr, data_len) };
         let name = std::str::from_utf8(k.name).unwrap_or("<invalid utf8>");
         let formatted = format_value(data, k.value_off, k.value_type, opt.verbose);
-        println!("{}: [{}] {}", name, value_type_name(k.value_type), formatted);
+        println!(
+            "{}: [{}] {}",
+            name,
+            value_type_name(k.value_type),
+            formatted
+        );
 
         let vt = k.value_type;
         r.skip_value(vt);
@@ -90,11 +95,19 @@ fn cmd_show(filename: &str, opt: Options) -> std::io::Result<()> {
 
 /* ========================== inspect-tensor ========================== */
 
+struct TensorSnapshot {
+    type_enum: TensorType,
+    weights: Vec<u8>,
+    num_weights: u64,
+    ndim: u32,
+    dim: [u64; gguflib::TENSOR_MAX_DIM],
+}
+
 fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Result<()> {
     let mut r = Reader::open(filename)?;
     r.skip_kv_section();
 
-    let mut found: Option<(TensorType, Vec<u8>, u64, u32, [u64; gguflib::TENSOR_MAX_DIM])> = None;
+    let mut found: Option<TensorSnapshot> = None;
     while let Some(t) = r.next_tensor() {
         if t.name == tname.as_bytes() {
             let type_enum = match t.type_enum() {
@@ -104,12 +117,24 @@ fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Resul
                     std::process::exit(1);
                 }
             };
-            found = Some((type_enum, t.weights.to_vec(), t.num_weights, t.ndim, t.dim));
+            found = Some(TensorSnapshot {
+                type_enum,
+                weights: t.weights.to_vec(),
+                num_weights: t.num_weights,
+                ndim: t.ndim,
+                dim: t.dim,
+            });
             break;
         }
     }
 
-    let (type_enum, weights, num_weights, ndim, dim) = match found {
+    let TensorSnapshot {
+        type_enum,
+        weights,
+        num_weights,
+        ndim,
+        dim,
+    } = match found {
         Some(v) => v,
         None => {
             eprintln!("A tensor with the specified name was not found");
@@ -120,7 +145,10 @@ fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Resul
     let floats = match tensor_to_float(type_enum, &weights, num_weights) {
         Some(f) => f,
         None => {
-            eprintln!("Unsupported tensor type: {}", tensor_type_name(type_enum as u32));
+            eprintln!(
+                "Unsupported tensor type: {}",
+                tensor_type_name(type_enum as u32)
+            );
             std::process::exit(1);
         }
     };
@@ -144,8 +172,8 @@ fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Resul
     let limit = if count == 0 { num_weights } else { count };
     while j < num_weights {
         let last = j + 1 == num_weights;
-        for k in 0..(ndim as i64 - 1) as i64 {
-            if strides[k as usize] != 0 && j % strides[k as usize] == 0 {
+        for k in 0..ndim as i64 - 1 {
+            if strides[k as usize] != 0 && j.is_multiple_of(strides[k as usize]) {
                 println!("{:>width$}", "[", width = (k as usize) * ident + 1);
             }
         }
@@ -156,7 +184,7 @@ fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Resul
         broke = false;
         j += 1;
         for k in (0..ndim as i64 - 1).rev() {
-            if strides[k as usize] != 0 && j % strides[k as usize] == 0 {
+            if strides[k as usize] != 0 && j.is_multiple_of(strides[k as usize]) {
                 if !broke {
                     broke = true;
                     println!();
@@ -169,7 +197,7 @@ fn cmd_inspect_tensor(filename: &str, tname: &str, count: u64) -> std::io::Resul
                 );
             }
         }
-        if !broke && j % 4 == 0 {
+        if !broke && j.is_multiple_of(4) {
             broke = true;
             println!();
         }
@@ -220,7 +248,6 @@ fn cmd_compare(file1: &str, file2: &str) -> std::io::Result<()> {
         let t1_type_id = t1.type_id;
         let t1_num = t1.num_weights;
         let t1_weights: Vec<u8> = t1.weights.to_vec();
-        drop(t1);
 
         r2.rewind();
         r2.skip_kv_section();
@@ -249,8 +276,14 @@ fn cmd_compare(file1: &str, file2: &str) -> std::io::Result<()> {
                     };
                     let t2_weights = t2.weights;
                     let t2_num = t2.num_weights;
-                    match tensors_avg_diff(t1_enum, &t1_weights, t1_num, t2_enum, t2_weights, t2_num)
-                    {
+                    match tensors_avg_diff(
+                        t1_enum,
+                        &t1_weights,
+                        t1_num,
+                        t2_enum,
+                        t2_weights,
+                        t2_num,
+                    ) {
                         Some(diff) => println!("avg weights difference: {:.6}%", diff),
                         None => println!("dequantization function missing..."),
                     }
@@ -347,7 +380,12 @@ fn cmd_split_mixtral(experts: &[i32; 32], src: &str, out: &str) -> std::io::Resu
     let mut tensor_off: u64 = 0;
     for t in tensors.iter_mut() {
         tensor_off += alignment_padding(mixtral.alignment, tensor_off);
-        output.append_tensor_info(&t.dest_name, &t.dim[..t.ndim as usize], t.type_id, tensor_off)?;
+        output.append_tensor_info(
+            &t.dest_name,
+            &t.dim[..t.ndim as usize],
+            t.type_id,
+            tensor_off,
+        )?;
         tensor_off += t.bsize;
     }
     println!(
@@ -359,10 +397,7 @@ fn cmd_split_mixtral(experts: &[i32; 32], src: &str, out: &str) -> std::io::Resu
     let mixtral_data: &[u8] =
         unsafe { std::slice::from_raw_parts(mixtral_data_ptr, mixtral_data_len) };
     for t in tensors.iter() {
-        println!(
-            "Writing tensor {}",
-            String::from_utf8_lossy(&t.dest_name)
-        );
+        println!("Writing tensor {}", String::from_utf8_lossy(&t.dest_name));
         let start = t.src_offset as usize;
         let end = start + t.bsize as usize;
         output.append_tensor_data(&mixtral_data[start..end])?;
