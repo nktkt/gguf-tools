@@ -1,0 +1,12 @@
+tests/fixtures/sample.gguf (ver 3): 8 key-value pairs, 2 tensors
+general.architecture: [string] test
+general.name: [string] fixture
+test.context_length: [uint32] 1024
+test.head_count: [uint32] 16
+test.eps: [float32] 0.000010
+test.flag_on: [bool] true
+test.tokens: [array] [a, b, c, d]
+test.ints: [array] [-1, 0, 1, 2, 3]
+f32 tensor tensor_a @448, 4 weights, dims [4], 16 bytes
+q8_0 tensor tensor_b @480, 64 weights, dims [64], 68 bytes
+gguf-tools.info.parameters: 0.00B
