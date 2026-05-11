@@ -19,14 +19,27 @@ Reader value types covered: `uint8/16/32/64`, `int8/16/32/64`, `float32/64`, `bo
 
 Tensor element types ported for dequantization: `F32`, `F16`, `BF16`, `Q8_0`, `Q8_1`, `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q2_K`, `Q3_K`, `Q4_K`, `Q5_K`, `Q6_K`. The Q4_K decoder uses the ggml-canonical per-sub-block scale assignment (the upstream C `gguf-tools` reuses the same scale for both halves of a byte, which is a latent bug when the two sub-blocks differ). Other GGUF tensor types are recognised in the header (so `show` works) but not yet dequantized.
 
-## Build
+## Install
+
+From source via Cargo (MSRV: Rust 1.91):
 
 ```sh
+cargo install --git https://github.com/nktkt/gguf-tools
+```
+
+Or build locally:
+
+```sh
+git clone https://github.com/nktkt/gguf-tools
+cd gguf-tools
 cargo build --release
 # Binary lands at target/release/gguf-tools
 ```
 
-There is exactly one dependency: [`memmap2`](https://crates.io/crates/memmap2).
+Pre-built binaries for Linux (x86_64, aarch64), macOS (x86_64, arm64), and
+Windows (x86_64) are attached to each GitHub release.
+
+There is exactly one runtime dependency: [`memmap2`](https://crates.io/crates/memmap2).
 
 ## Usage examples
 

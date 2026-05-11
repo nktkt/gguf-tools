@@ -2,8 +2,22 @@
 name = "gguf-tools"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.91"
 license = "MIT"
 description = "Rust port of antirez/gguf-tools: a small library and CLI for inspecting and manipulating GGUF model files"
+authors = ["nktkt"]
+readme = "README.md"
+repository = "https://github.com/nktkt/gguf-tools"
+homepage = "https://github.com/nktkt/gguf-tools"
+documentation = "https://docs.rs/gguf-tools"
+keywords = ["gguf", "llama", "ggml", "quantization", "ml"]
+categories = ["command-line-utilities", "parser-implementations", "science"]
+include = [
+    "src/**/*.rs",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+]
 
 [lib]
 name = "gguflib"
