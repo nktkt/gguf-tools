@@ -95,10 +95,13 @@ pub const TENSOR_TYPE_FEATURES: &[TensorTypeFeatures] = &[
         items_per_block: 32,
         bytes_per_block: 34,
     },
+    // Q8_1 layout per llama.cpp ggml-common.h is: fp16 d + fp16 s + 32 int8 quants
+    // = 36 bytes. The antirez table reports 40 (off by 4); we use the correct
+    // ggml value so tensor-on-disk size math is right.
     TensorTypeFeatures {
         name: "q8_1",
         items_per_block: 32,
-        bytes_per_block: 40,
+        bytes_per_block: 36,
     },
     TensorTypeFeatures {
         name: "q2_k",

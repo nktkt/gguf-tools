@@ -17,7 +17,7 @@ The CLI implements the same four subcommands as the upstream C project:
 
 Reader value types covered: `uint8/16/32/64`, `int8/16/32/64`, `float32/64`, `bool`, `string`, and nested `array`.
 
-Tensor element types ported for dequantization: `F32`, `F16`, `BF16`, `Q8_0`, `Q4_0`, `Q4_1`, `Q2_K`, `Q4_K`, `Q6_K`. Other types are recognised in the header (so `show` works for them) but cannot yet be dequantized — same coverage as the C original.
+Tensor element types ported for dequantization: `F32`, `F16`, `BF16`, `Q8_0`, `Q8_1`, `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q2_K`, `Q3_K`, `Q4_K`, `Q5_K`, `Q6_K`. The Q4_K decoder uses the ggml-canonical per-sub-block scale assignment (the upstream C `gguf-tools` reuses the same scale for both halves of a byte, which is a latent bug when the two sub-blocks differ). Other GGUF tensor types are recognised in the header (so `show` works) but not yet dequantized.
 
 ## Build
 
